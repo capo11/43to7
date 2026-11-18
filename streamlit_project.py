@@ -388,6 +388,8 @@ def show_heatmaps(player_team, filename='top5_2526', num_x_cells=30, num_y_cells
             'ML': ['ML', 'DML', 'AML'],
             'MR': ['MR', 'DMR', 'AMR'],
             'AMC': ['AMC', 'MC'],
+            'AML': ['AML', 'ML', 'FL'],
+            'AMR': ['AMR', 'MR', 'FR'],
             'FR': ['FR', 'MR'],
             'FL': ['FL', 'ML'],
             'FW': ['FW', 'AMC']
