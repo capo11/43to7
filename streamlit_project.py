@@ -24,7 +24,7 @@ from matplotlib.lines import Line2D
 played_matches_threshold = 10
 minutes_threshold = 1000
 width_plots = 15
-height_plots = 8
+heigth_plots = 6
 
 st.set_page_config(layout="wide")
 
@@ -128,7 +128,7 @@ def plot_players(player_id, filename='top8_2526', num_x_cells=30, num_y_cells=30
     # pitch = VerticalPitch(pitch_type='opta', line_color='black', pitch_color='white', linewidth=1.5)
     pitch = VerticalPitch(pitch_type='opta', line_color='white', pitch_color='none', linewidth=1.5)
 
-    fig, axes = plt.subplots(1, 3, figsize=(width_plots, height_plots))
+    fig, axes = plt.subplots(1, 3, figsize=(width_plots, heigth_plots))
     # fig.subplots_adjust(
     #         # wspace=0.85,
     #         bottom=0.25,
@@ -863,6 +863,8 @@ def get_distances(player_name, df_pca, sofa_under=False, expander=True):
                     'ML': ['ML', 'DML', 'AML'],
                     'MR': ['MR', 'DMR', 'AMR'],
                     'AMC': ['AMC', 'MC'],
+                    'AMR': ['AMR', 'MR', 'FR'],
+                    'AML': ['AML', 'ML', 'FL'],
                     'FR': ['FR', 'MR'],
                     'FL': ['FL', 'ML'],
                     'FW': ['FW', 'AMC']
@@ -1074,6 +1076,8 @@ def compute_scores(df, player):
         'ML': ['ML', 'DML', 'AML'],
         'MR': ['MR', 'DMR', 'AMR'],
         'AMC': ['AMC', 'MC'],
+        'AMR': ['AMR', 'MR', 'FR'],
+        'AML': ['AML', 'ML', 'FL'],
         'FR': ['FR', 'MR'],
         'FL': ['FL', 'ML'],
         'FW': ['FW', 'AMC']
@@ -1739,7 +1743,7 @@ def plot_three_radars(player_stats, top10, df):
     # st.write(stats_1, stats_2, stats_3)
     fig, axes = plt.subplots(
         1, 3,
-        figsize=(width_plots, height_plots),
+        figsize=(width_plots, heigth_plots),
         subplot_kw=dict(polar=True)
     )
 
@@ -1829,6 +1833,7 @@ def show_43to7(df, player_team):
 
     # st.header(f"Most similar player (in the same position group): {r_player['player']} ({r_player['similarity']/100:.1%})")
     # st.write("Closer stats:")
+
 
     l_player_stats = compute_scores(df, l_player)
     r_player_stats = compute_scores(df, r_player)
@@ -2067,6 +2072,220 @@ def compare_players(player_name1, player_name2, filename, sim_43=None, df_43=Non
     # compare_movements(player_name1_tou, player_name2, df_tou, num_x_cells_tou, num_y_cells_tou, top=top, expander=expander)
     
 
+def metrics():
+
+    # -------------------------
+    # Custom CSS
+    # -------------------------
+    st.markdown("""
+    <style>
+
+    /* Main expander styling */
+    div[data-testid="stExpander"] {
+        border: 1px solid rgba(128, 128, 128, 0.22);
+        border-radius: 14px;
+        overflow: hidden;
+        margin-bottom: 12px;
+        background: transparent;
+        transition: border-color 0.2s ease;
+    }
+
+    div[data-testid="stExpander"]:hover {
+        border-color: rgba(128, 128, 128, 0.5);
+    }
+
+    /* Expander title */
+    div[data-testid="stExpander"] details summary {
+        padding: 13px 16px;
+    }
+
+    div[data-testid="stExpander"] details summary p {
+        font-size: 16px !important;
+        font-weight: 650 !important;
+        letter-spacing: 0.2px;
+    }
+
+    /* Metric items */
+    .metric-item {
+        display: flex;
+        align-items: center;
+        background: rgba(128, 128, 128, 0.07);
+        border: 1px solid rgba(128, 128, 128, 0.08);
+        border-radius: 9px;
+        padding: 10px 13px;
+        margin-bottom: 7px;
+
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.15px;
+        line-height: 1.4;
+
+        color: var(--text-color);
+        transition: all 0.2s ease;
+    }
+
+    .metric-item:hover {
+        background: rgba(128, 128, 128, 0.14);
+        transform: translateX(3px);
+    }
+
+    /* Colored dot */
+    .metric-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 12px;
+        flex-shrink: 0;
+        box-shadow: 0 0 6px currentColor;
+    }
+
+    /* Category subtitle */
+    .category-description {
+        font-size: 13px;
+        font-weight: 400;
+        color: #9ca3af;
+        letter-spacing: 0.2px;
+        margin-bottom: 17px;
+    }
+
+    </style>
+    """, unsafe_allow_html=True)
+
+
+    # -------------------------
+    # Metrics
+    # -------------------------
+    metrics_data = {
+        "Creation": {
+            "icon": "🎯",
+            "color": "#38bdf8",
+            "items": [
+                'Attempt Assists (Per 90)',
+                'Big Chances Created (Per 90)',
+                'Chipped Passes Percentage',
+                'Chipped Passes (Per 90)',
+                'Crosses Percentage',
+                'Crosses (Per 90)',
+                'Key Passes (Per 90)',
+                'Long Balls Percentage',
+                'Long Balls (Per 90)',
+                'Successful Passes Percentage',
+                'Passes in the Final Third (Per 90)',
+                'Passes (Per 90)',
+                'xA (Per 90)',
+                'xGBuildup (Per 90)',
+                'xGChain (Per 90)'
+            ]
+        },
+
+        "Shooting": {
+            "icon": "🥅",
+            "color": "#fb923c",
+            "items": [
+                'Average Shot Distance',
+                'Big Chances Missed (Per 90)',
+                'Goal Conversion Percentage',
+                'npxG (Per 90)',
+                'npxG (Per Shot)',
+                'Shots (Per 90)',
+                'Shots Inside the Box (Per 90)',
+                'Shots Outside the Box (Per 90)',
+                'Shots on Target Percentage',
+                'Shots on Target (Per 90)'
+            ]
+        },
+
+        "Possession": {
+            "icon": "⚡",
+            "color": "#a78bfa",
+            "items": [
+                'Dispossessions (Per 90)',
+                'Successful Dribbles Percentage',
+                'Drawn Fouls (Per 90)',
+                'Lost Possessions (Per 90)',
+                'Touches (Per 90)'
+            ]
+        },
+
+        "Defense": {
+            "icon": "🛡️",
+            "color": "#34d399",
+            "items": [
+                'Successful Aerial Duels Percentage',
+                'Ball Recoveries (Per 90)',
+                'Blocked Shots (Per 90)',
+                'Clearances (Per 90)',
+                'Dribbled Past (Per 90)',
+                'Committed Fouls (Per 90)',
+                'Successful Ground Duels Percentage',
+                'Interceptions (Per 90)',
+                'Kilometers Covered (Per 90)',
+                'Won Possession in the Attacking Third (Per 90)',
+                'Sprints (Per 90)',
+                'Tackles (Per 90)'
+            ]
+        }
+    }
+
+
+    # -------------------------
+    # Rendering function
+    # -------------------------
+    def render_metric_expander(category, data):
+
+        icon = data["icon"]
+        color = data["color"]
+        items = data["items"]
+
+        with st.expander(
+            f"{icon}   {category}   ·   {len(items)} metrics",
+            expanded=False
+        ):
+
+            metric_html = ""
+
+            for item in items:
+                metric_html += f"""
+                <div class="metric-item">
+                    <div class="metric-dot"
+                         style="background: {color};
+                                color: {color};">
+                    </div>
+                    <span>{item}</span>
+                </div>
+                """
+
+            st.markdown(
+                metric_html,
+                unsafe_allow_html=True
+            )
+
+
+    # -------------------------
+    # Main section
+    # -------------------------
+    st.markdown("### 📊 Metrics used in this project")
+
+    st.markdown(
+        """
+        <div class="category-description">
+            Explore the performance metrics grouped by analytical category.
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    col1, col2 = st.columns(2, gap="medium")
+
+    with col1:
+        render_metric_expander("Creation", metrics_data["Creation"])
+        render_metric_expander("Possession", metrics_data["Possession"])
+
+    with col2:
+        render_metric_expander("Shooting", metrics_data["Shooting"])
+        render_metric_expander("Defense", metrics_data["Defense"])
+
     
     
     
@@ -2076,6 +2295,10 @@ st.subheader("Search for a player in order to find the most similar players!")
 st.write("Last Update: November 7th, 2026")
 
 st.info(f"This project runs a similarity algorithm, based on player heatmaps and metrics. \nData are taken from the 2025/26 season of the top 5 European Leagues (England, Spain, Italy, Germany, France).   \nComparisons are made between players with at least {played_matches_threshold} matches played during the season in the domestic league.")
+
+
+
+
 
 # df = pd.read_pickle('grids/top5_2526_30_30.pkl')
 # df = pd.read_pickle('grids/bpl_2526_30_30.pkl')
@@ -2115,6 +2338,7 @@ if player_name:
         default_index=0, orientation="horizontal")
 
     if sim_choice == "43to7":
+        metrics()
         show_43to7(df, player_name)
     elif sim_choice == 'Heatmap Similarity':
         show_heatmaps(player_team=player_name, filename='top5_2526')
