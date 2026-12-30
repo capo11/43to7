@@ -795,11 +795,14 @@ def apply_pca(df_standard, sofa_under=False):
     )
     return data_pca, cont_df, loading_matrix
 
-def get_distances(player_name, df_pca, sofa_under=False, expander=True):
+def get_distances(player_name, df_pca, sofa_under=False, expander=True, player_team=None):
     
     if sofa_under:
         df_pca['player'] = df_pca['player'].apply(unidecode)
         search_row = df_pca.loc[df_pca['player'] == player_name]
+        if len(search_row)>1:
+            search_team = str.split(player_team, " - ")[1]
+            search_row = search_row.loc[search_row['team'] == search_team]
     else:
         search_row = df_pca.loc[df_pca['player_norm'] == player_name]
     dist_df = pd.DataFrame()
@@ -1818,7 +1821,7 @@ def show_43to7(df, player_team):
     # st.write(player_row)
     df_standard = standardize_df(df, sofa_under=True, minutes=1000)
     df_pca, cont_df, loadings = apply_pca(df_standard, sofa_under=True)
-    sim_df, sim_df_pos = get_distances(player_name, df_pca, sofa_under=True)
+    sim_df, sim_df_pos = get_distances(player_name, df_pca, sofa_under=True, player_team=player_team)
     sim_df_pos = sim_df_pos.reset_index(drop=True)
     # st.write(sim_df_pos)
     d50 = sim_df_pos["distance"].median()
@@ -2294,7 +2297,7 @@ def metrics():
 
 st.title("43to7 - Metrics and Heatmaps Similarity")
 st.subheader("Search for a player in order to find the most similar players!")
-st.write("Last Update: November 7th, 2026")
+st.write("Last Update: December 30th, 2026")
 
 st.info(f"This project runs a similarity algorithm, based on player heatmaps and metrics. \nData are taken from the 2025/26 season of the top 5 European Leagues (England, Spain, Italy, Germany, France).   \nComparisons are made between players with at least {played_matches_threshold} matches played during the season in the domestic league.")
 
